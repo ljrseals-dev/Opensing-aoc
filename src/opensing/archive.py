@@ -157,6 +157,11 @@ def validate_voicebank(archive_path: Path | str) -> dict[str, Any]:
                 errors.append("physical backend missing model/profile.json")
             if voice_cfg.get("sampleRate", 48000) != 48000:
                 errors.append("physical backend needs sampleRate 48000")
+        elif backend == "talkbox":
+            if "model/profile.json" not in name_set:
+                errors.append("talkbox backend missing model/profile.json")
+            if voice_cfg.get("sampleRate", 48000) != 48000:
+                errors.append("talkbox backend needs sampleRate 48000")
         elif backend == "formant-dsp":
             if "model/profile.json" not in name_set:
                 errors.append("formant-dsp backend missing model/profile.json")

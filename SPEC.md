@@ -57,6 +57,10 @@ Pronunciations that win over the built-in ones. Keys are lowercase words or hira
 
 `voice.json` needs `"backend": "physical"` and `"sampleRate": 48000`. `model/profile.json` is required and has no settings yet (`{}`). A 48-section waveguide vocal tract sings vowels and consonants with no AI models. It uses the pronunciations above, puts a note's first consonants before the beat and holds the vowel on `-`. It does not add breaths and ignores `gender`, `gender_offset`, `breathiness` and `tension`. See `examples/physical-voice`.
 
+### Talk-box voice
+
+`voice.json` needs `"backend": "talkbox"` and `"sampleRate": 48000`. A modelled plucked string is sung through a talk-box mouth. It is an instrument, so it has no consonants. `model/profile.json` has one setting, `vowels`: `"pitch"` (default, the vowel follows the note name) or `"lyrics"`. See `examples/talkbox-voice`.
+
 ### Neural voices
 
 `voice.json`:

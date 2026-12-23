@@ -1,0 +1,24 @@
+{
+  "format": "opensing/v1",
+  "id": "talkbox",
+  "name": "Talkbox",
+  "languages": [
+    "en",
+    "ja"
+  ],
+  "range": [
+    "E2",
+    "A5"
+  ],
+  "sweetSpot": [
+    "E3",
+    "E5"
+  ],
+  "modes": [
+    "bright",
+    "power",
+    "soft",
+    "deadpan"
+  ],
+  "license": "MIT"
+}

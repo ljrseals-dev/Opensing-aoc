@@ -17,6 +17,7 @@ from .physical import synth_track_physical
 from .schema import Score, TrackSpec, parse_score_dict
 from .synth_dsp import synth_track_dsp
 from .synth_onnx import OnnxNeuralBackend
+from .talkbox import synth_track_talkbox
 from .timeline import BREATH, SILENCE, relative_position
 
 
@@ -143,7 +144,7 @@ def render_score(
 
         profile = (
             json.loads((tmp_dir / "model" / "profile.json").read_text(encoding="utf-8"))
-            if backend == "formant-dsp"
+            if backend in ("formant-dsp", "talkbox")
             else {}
         )
         onnx_engine = OnnxNeuralBackend(tmp_dir / "model", voice_cfg) if backend == "neural-onnx" else None
@@ -164,6 +165,18 @@ def render_score(
                     seed=seed + idx * 101,
                 )
                 wav = np.concatenate([np.zeros(round(PREROLL_SEC * sr), dtype=wav.dtype), wav])
+            elif backend == "talkbox":
+                wav = synth_track_talkbox(
+                    notes=tr.notes,
+                    bpm=score.bpm,
+                    sr=sr,
+                    profile=profile,
+                    g2p_dicts=g2p_dicts,
+                    detune_cents=tr.detune_cents,
+                    transpose=tr.transpose,
+                    seed=seed + idx * 101,
+                    preroll_sec=PREROLL_SEC,
+                )
             elif backend == "physical":
                 wav = synth_track_physical(
                     notes=tr.notes,
