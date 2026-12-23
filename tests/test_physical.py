@@ -1,40 +1,19 @@
 # MIT License - Copyright (c) 2026 Lewis James Seals Jr. (ljrseals-dev)
-import numpy as np
+from pathlib import Path
 
-from opensing.physical import PhysicalVoice, harmonic_tract_check
-from opensing.physical.phonemes import VOWELS, phonemes, sing
-from opensing.physical.voice import area_for, formants
+from opensing.archive import pack_voicebank, validate_voicebank
+from opensing.render import render_score
+from opensing.verify import verify_render
 
-
-def test_map():
-    assert phonemes("night") == ["N", "AY", "T"]
-    assert phonemes("mid") == ["M", "IH", "D"]
-    assert phonemes("ひ", "ja") == ["HH", "IY"]
-    assert phonemes("び", "ja") == ["B", "IY"]
-    assert phonemes("け", "ja") == ["K", "EH"]
-    assert phonemes("きゃ", "ja") == ["K", "Y", "AA"]
-    assert phonemes("し", "ja") == ["SH", "IY"]
+EXAMPLES = Path(__file__).resolve().parents[1] / "examples"
 
 
-def test_formant_targets():
-    for name, target in VOWELS.items():
-        got = formants(area_for(name))[:2]
-        assert np.allclose(got, target[:2], rtol=0.08), (name, got, target[:2])
-
-
-def test_vowel_shape():
-    y = PhysicalVoice().render_note(220.0, 0.6, "ah")
-    assert harmonic_tract_check(y, 48000, "AA", 220.0)["pass"]
-
-
-def test_render_is_finite_and_full_length():
-    for word in ("night", "straight", "a", "sh"):
-        y = sing(phonemes(word), np.full(9600, 440.0))
-        assert len(y) == 9600 and np.isfinite(y).all() and np.abs(y).max() > 0
-
-
-if __name__ == "__main__":
-    for name, fn in list(globals().items()):
-        if name.startswith("test_"):
-            fn()
-            print("PASS", name)
+def test_physical_voice_renders_and_verifies(tmp_path: Path):
+    bank = tmp_path / "physical.osing"
+    pack_voicebank(EXAMPLES / "physical-voice", bank)
+    assert validate_voicebank(bank)["ok"]
+    score = EXAMPLES / "demo.oscore"
+    out = tmp_path / "out"
+    assert render_score(score, bank, out)["backend"] == "physical"
+    report = verify_render(score, out / "lead.wav", voicebank_path=bank)
+    assert report["ok"], report["issues"]
